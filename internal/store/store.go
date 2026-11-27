@@ -53,6 +53,14 @@ func (s *Store) Close() error {
 	return s.db.Close()
 }
 
+// querier est satisfaite à la fois par *sql.DB et par *sql.Tx.
+// Une fonction qui reçoit un querier marche donc dans une transaction comme en dehors.
+type querier interface {
+	QueryRow(query string, args ...any) *sql.Row
+	Query(query string, args ...any) (*sql.Rows, error)
+	Exec(query string, args ...any) (sql.Result, error)
+}
+
 // isUnique dit si err vient d'une contrainte UNIQUE violée (email ou référence déjà prise).
 func isUnique(err error) bool {
 	return err != nil && strings.Contains(err.Error(), "UNIQUE constraint failed")

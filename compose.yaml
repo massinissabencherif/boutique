@@ -1,0 +1,12 @@
+# Facultatif : une boîte mail locale pour voir les emails de la boutique
+# (codes de confirmation et de réinitialisation) dans un navigateur.
+#
+#   docker compose up -d
+#   BOUTIQUE_SMTP=localhost:1025 go run ./cmd/server
+#   → boîte de réception : http://localhost:8025
+services:
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # interface web

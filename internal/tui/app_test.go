@@ -114,3 +114,19 @@ func TestNewTableShowsRows(t *testing.T) {
 		t.Errorf("après SetRows, le tableau n'affiche pas Café :\n%s", view)
 	}
 }
+
+func TestValidateQuantity(t *testing.T) {
+	tests := []struct {
+		input string
+		ok    bool
+	}{
+		{"1", true}, {"12", true}, {"0", false}, {"-2", false}, {"deux", false}, {"", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.input, func(t *testing.T) {
+			if (ValidateQuantity(tt.input) == nil) != tt.ok {
+				t.Errorf("ValidateQuantity(%q) : accepté = %v ; attendu %v", tt.input, !tt.ok, tt.ok)
+			}
+		})
+	}
+}

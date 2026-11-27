@@ -112,7 +112,7 @@ func newOrderLine(c *client.Client, customers []shop.User, products []shop.Produ
 			}
 			fields = append(fields,
 				huh.NewSelect[string]().Title("Produit").Options(productOptions...).Value(&productRef),
-				huh.NewInput().Title("Quantité").Value(&quantity).Validate(validateQuantity),
+				huh.NewInput().Title("Quantité").Value(&quantity).Validate(tui.ValidateQuantity),
 				huh.NewConfirm().Title("Ajouter un autre produit ?").Affirmative("Oui").Negative("Non, créer la commande").Value(&more),
 			)
 			return tui.NewForm(huh.NewGroup(fields...))
@@ -136,13 +136,4 @@ func newOrderLine(c *client.Client, customers []shop.User, products []shop.Produ
 		},
 		Back: func() tea.Cmd { return tui.GoTo(newOrders(c, 0, "")) },
 	})
-}
-
-// validateQuantity accepte un entier strictement positif.
-func validateQuantity(s string) error {
-	n, err := strconv.Atoi(s)
-	if err != nil || n <= 0 {
-		return errors.New("entrez un nombre entier supérieur à 0")
-	}
-	return nil
 }

@@ -130,6 +130,10 @@ func (s *Server) adminUpdateUser(w http.ResponseWriter, r *http.Request, u shop.
 		fail(w, err)
 		return
 	}
+	if id == u.ID && req.Role != shop.RoleAdmin {
+		fail(w, shop.ValidationError{Field: "role", Message: "vous ne pouvez pas retirer votre propre rôle administrateur"})
+		return
+	}
 	if err := s.Store.UpdateUser(id, req.Email, req.Role); err != nil {
 		fail(w, err)
 		return
@@ -170,6 +174,9 @@ func (s *Server) adminConfirmUser(w http.ResponseWriter, r *http.Request, u shop
 
 func (s *Server) adminDeleteUser(w http.ResponseWriter, r *http.Request, u shop.User) {
 	id, err := pathID(r)
+	if err == nil && id == u.ID {
+		err = shop.ValidationError{Field: "id", Message: "vous ne pouvez pas supprimer votre propre compte"}
+	}
 	if err == nil {
 		err = s.Store.DeleteUser(id)
 	}

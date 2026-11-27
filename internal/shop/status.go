@@ -8,6 +8,14 @@ var transitions = map[OrderStatus][]OrderStatus{
 	StatusShipping: {StatusDelivered},
 }
 
+// Statuses liste tous les statuts, dans l'ordre de vie d'une commande.
+var Statuses = []OrderStatus{StatusPending, StatusPaid, StatusShipping, StatusDelivered, StatusCancelled}
+
+// NextStatuses renvoie les statuts vers lesquels une commande peut passer depuis from.
+func NextStatuses(from OrderStatus) []OrderStatus {
+	return transitions[from]
+}
+
 // CanTransition dit si une commande peut passer du statut from au statut to.
 func CanTransition(from, to OrderStatus) bool {
 	for _, next := range transitions[from] {

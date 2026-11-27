@@ -40,11 +40,18 @@ func NewTable(cols []table.Column, rows []table.Row) table.Model {
 	styles := table.DefaultStyles()
 	styles.Header = styles.Header.Bold(true).Foreground(lipgloss.Color("#FF5F87"))
 	styles.Selected = styles.Selected.Bold(true).Foreground(lipgloss.Color("#FFFFFF")).Background(lipgloss.Color("#5F5FD7"))
+	// Sans largeur, le tableau (bubbles v2) coupe toutes ses lignes : on la calcule à partir des colonnes,
+	// en comptant la marge de chaque cellule.
+	width := 0
+	for _, col := range cols {
+		width += col.Width + 2
+	}
 	return table.New(
 		table.WithColumns(cols),
 		table.WithRows(rows),
 		table.WithFocused(true),
 		table.WithHeight(12),
+		table.WithWidth(width),
 		table.WithStyles(styles),
 	)
 }

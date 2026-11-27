@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"charm.land/bubbles/v2/table"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -98,4 +99,18 @@ func findSize(cmd tea.Cmd) *tea.WindowSizeMsg {
 		}
 	}
 	return nil
+}
+
+func TestNewTableShowsRows(t *testing.T) {
+	tbl := NewTable([]table.Column{{Title: "Nom", Width: 10}}, []table.Row{{"Clavier"}, {"Souris"}})
+	view := tbl.View()
+	for _, want := range []string{"Nom", "Clavier", "Souris"} {
+		if !strings.Contains(view, want) {
+			t.Errorf("le tableau n'affiche pas %q :\n%s", want, view)
+		}
+	}
+	tbl.SetRows([]table.Row{{"Café"}})
+	if view := tbl.View(); !strings.Contains(view, "Café") {
+		t.Errorf("après SetRows, le tableau n'affiche pas Café :\n%s", view)
+	}
 }

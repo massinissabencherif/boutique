@@ -211,3 +211,20 @@ func TestAdminOrders(t *testing.T) {
 		t.Errorf("commandes après suppression = %+v ; attendu la commande de bob@x.fr conservée", all)
 	}
 }
+
+func TestAdminCannotLockHimselfOut(t *testing.T) {
+	ts, srv, _ := newTestAPI(t)
+	admin := adminToken(t, ts, srv)
+	self := fmt.Sprintf("/admin/users/%d", userID(t, ts, admin))
+
+	if code := call(t, ts, "DELETE", self, admin, nil, nil); code != http.StatusBadRequest {
+		t.Errorf("suppression de son propre compte → %d ; attendu 400", code)
+	}
+	demote := shop.UserRequest{Email: "admin@x.fr", Role: shop.RoleCustomer}
+	if code := call(t, ts, "PUT", self, admin, demote, nil); code != http.StatusBadRequest {
+		t.Errorf("retrait de son propre rôle admin → %d ; attendu 400", code)
+	}
+	if code := call(t, ts, "GET", "/admin/users", admin, nil, nil); code != http.StatusOK {
+		t.Errorf("l'admin a perdu son accès : %d", code)
+	}
+}

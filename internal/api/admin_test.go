@@ -128,6 +128,7 @@ func TestAdminProducts(t *testing.T) {
 		{"sans nom", shop.ProductRequest{Name: " ", Category: "Informatique", PriceHT: 100}},
 		{"sans catégorie", shop.ProductRequest{Name: "Écran", PriceHT: 100}},
 		{"prix négatif", shop.ProductRequest{Name: "Écran", Category: "Informatique", PriceHT: -1}},
+		{"prix démesuré", shop.ProductRequest{Name: "Écran", Category: "Informatique", PriceHT: shop.MaxPrice + 1}},
 	}
 	for _, tt := range invalid {
 		t.Run(tt.name, func(t *testing.T) {
@@ -163,6 +164,7 @@ func TestAdminOrders(t *testing.T) {
 	}{
 		{"sans produit", shop.CreateOrderRequest{UserID: bobID}, http.StatusBadRequest},
 		{"quantité nulle", shop.CreateOrderRequest{UserID: bobID, Items: []shop.Line{{ProductRef: clavier.Ref, Quantity: 0}}}, http.StatusBadRequest},
+		{"quantité démesurée", shop.CreateOrderRequest{UserID: bobID, Items: []shop.Line{{ProductRef: clavier.Ref, Quantity: shop.MaxQuantity + 1}}}, http.StatusBadRequest},
 		{"client inconnu", shop.CreateOrderRequest{UserID: 999, Items: []shop.Line{{ProductRef: clavier.Ref, Quantity: 1}}}, http.StatusNotFound},
 	}
 	for _, tt := range badCreates {

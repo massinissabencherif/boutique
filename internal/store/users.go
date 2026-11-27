@@ -15,6 +15,9 @@ const (
 	PurposeReset   = "reset"
 )
 
+// maxCodeAttempts limite les essais sur un code : au-delà, il est détruit (contre la force brute).
+const maxCodeAttempts = 5
+
 const userColumns = "id, email, role, confirmed, created_at"
 
 // scanner est satisfaite par *sql.Row et *sql.Rows : on lit un utilisateur de la même façon dans les deux cas.
@@ -107,28 +110,53 @@ func (s *Store) DeleteUser(id int64) error {
 // SaveCode enregistre un code, en remplaçant l'éventuel code précédent du même usage.
 func (s *Store) SaveCode(userID int64, purpose, code string, expiresAt time.Time) error {
 	_, err := s.db.Exec(`INSERT INTO codes (user_id, purpose, code, expires_at) VALUES (?, ?, ?, ?)
-		ON CONFLICT (user_id, purpose) DO UPDATE SET code = excluded.code, expires_at = excluded.expires_at`,
+		ON CONFLICT (user_id, purpose) DO UPDATE SET code = excluded.code, expires_at = excluded.expires_at, attempts = 0`,
 		userID, purpose, code, expiresAt.UTC())
 	return err
 }
 
 // UseCode vérifie un code puis le supprime : un code ne sert qu'une fois.
+// Chaque mauvais essai est compté ; après maxCodeAttempts échecs, le code est détruit,
+// ce qui empêche de le deviner en essayant les 1 000 000 combinaisons.
+// Tout se passe dans une transaction : deux requêtes simultanées ne peuvent pas utiliser le même code.
 func (s *Store) UseCode(userID int64, purpose, code string, now time.Time) error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
 	var saved string
 	var expiresAt time.Time
-	err := s.db.QueryRow("SELECT code, expires_at FROM codes WHERE user_id = ? AND purpose = ?", userID, purpose).
-		Scan(&saved, &expiresAt)
+	var attempts int
+	err = tx.QueryRow("SELECT code, expires_at, attempts FROM codes WHERE user_id = ? AND purpose = ?", userID, purpose).
+		Scan(&saved, &expiresAt, &attempts)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrInvalidCode
 	}
 	if err != nil {
 		return err
 	}
+
+	where := " WHERE user_id = ? AND purpose = ?"
+	switch {
+	case saved == code && now.Before(expiresAt):
+		_, err = tx.Exec("DELETE FROM codes"+where, userID, purpose) // bon code : utilisé, donc supprimé
+	case attempts+1 >= maxCodeAttempts || !now.Before(expiresAt):
+		_, err = tx.Exec("DELETE FROM codes"+where, userID, purpose) // trop d'essais ou expiré : détruit
+	default:
+		_, err = tx.Exec("UPDATE codes SET attempts = attempts + 1"+where, userID, purpose)
+	}
+	if err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
 	if saved != code || !now.Before(expiresAt) {
 		return ErrInvalidCode
 	}
-	_, err = s.db.Exec("DELETE FROM codes WHERE user_id = ? AND purpose = ?", userID, purpose)
-	return err
+	return nil
 }
 
 func (s *Store) CreateSession(token string, userID int64, expiresAt time.Time) error {

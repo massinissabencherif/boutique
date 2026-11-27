@@ -6,8 +6,14 @@ import (
 	"strings"
 )
 
-// VATPercent est le taux de TVA unique de la boutique.
-const VATPercent = 20
+const (
+	// VATPercent est le taux de TVA unique de la boutique.
+	VATPercent = 20
+	// MaxPrice est le prix HT maximal d'un produit (1 000 000 €, en centimes) : au-delà, les calculs déborderaient.
+	MaxPrice = 100000000
+	// MaxQuantity est la quantité maximale d'un produit dans une même saisie.
+	MaxQuantity = 999
+)
 
 // PriceTTC calcule le prix TTC (en centimes) à partir du prix HT, arrondi au centime le plus proche.
 func PriceTTC(ht int64) int64 {
@@ -25,23 +31,21 @@ func ParseEuros(s string) (int64, error) {
 
 	s = strings.ReplaceAll(strings.TrimSpace(s), ",", ".")
 	euros, cents, hasCents := strings.Cut(s, ".")
-
-	e, err := strconv.ParseInt(euros, 10, 64)
-	if err != nil || e < 0 {
-		return 0, invalid
-	}
-	if !hasCents {
-		return e * 100, nil
-	}
-	if len(cents) == 0 || len(cents) > 2 {
+	// Uniquement des chiffres : pas de signe ("-0,50", "+5"), pas d'espace au milieu.
+	if euros == "" || !isDigits(euros) || !isDigits(cents) || len(cents) > 2 || (hasCents && cents == "") {
 		return 0, invalid
 	}
 	if len(cents) == 1 {
 		cents += "0" // "12.5" → 50 centimes
 	}
-	c, err := strconv.ParseInt(cents, 10, 64)
-	if err != nil || c < 0 {
+
+	e, err := strconv.ParseInt(euros, 10, 64)
+	if err != nil || e > MaxPrice/100 {
 		return 0, invalid
+	}
+	c := int64(0)
+	if cents != "" {
+		c, _ = strconv.ParseInt(cents, 10, 64) // 2 chiffres au plus, vérifiés ci-dessus
 	}
 	return e*100 + c, nil
 }

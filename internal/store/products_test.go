@@ -67,6 +67,7 @@ func TestSearchProducts(t *testing.T) {
 		{"prix HT min", shop.ProductFilter{MinHT: 2000}, []string{"Clavier"}},
 		{"prix TTC min (la souris fait 23,99 € TTC)", shop.ProductFilter{MinTTC: 2400}, []string{"Clavier"}},
 		{"critères combinés", shop.ProductFilter{Category: "Informatique", MaxTTC: 3000}, []string{"Souris"}},
+		{"catégorie sans tenir compte de la casse", shop.ProductFilter{Category: "informatique"}, []string{"Clavier", "Souris"}},
 		{"aucun résultat", shop.ProductFilter{Name: "écran"}, []string{}},
 	}
 	for _, tt := range tests {

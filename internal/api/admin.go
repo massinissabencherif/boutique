@@ -35,7 +35,7 @@ func (s *Server) adminCreateOrder(w http.ResponseWriter, r *http.Request, u shop
 		return
 	}
 	for _, line := range req.Items {
-		if line.Quantity <= 0 {
+		if line.Quantity <= 0 || line.Quantity > shop.MaxQuantity {
 			fail(w, invalidQuantity)
 			return
 		}
@@ -214,8 +214,8 @@ func (s *Server) adminCreateProduct(w http.ResponseWriter, r *http.Request, u sh
 	case req.Category == "":
 		fail(w, shop.ValidationError{Field: "category", Message: "la catégorie est obligatoire"})
 		return
-	case req.PriceHT < 0:
-		fail(w, shop.ValidationError{Field: "price", Message: "le prix doit être positif"})
+	case req.PriceHT < 0 || req.PriceHT > shop.MaxPrice:
+		fail(w, shop.ValidationError{Field: "price", Message: "le prix doit être compris entre 0 et 1 000 000 €"})
 		return
 	}
 	p, err := s.Store.CreateProduct(req)

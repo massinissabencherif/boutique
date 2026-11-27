@@ -59,7 +59,7 @@ func (s *Store) SearchProducts(f shop.ProductFilter) ([]shop.Product, error) {
 		args = append(args, "%"+f.Description+"%")
 	}
 	if f.Category != "" {
-		query += " AND category = ?"
+		query += " AND category = ? COLLATE NOCASE" // « informatique » trouve « Informatique »
 		args = append(args, f.Category)
 	}
 	if f.MinHT > 0 {

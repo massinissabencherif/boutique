@@ -63,7 +63,7 @@ Configuration par variables d'environnement : `BOUTIQUE_ADDR` (`:8080`), `BOUTIQ
 - Les mots de passe sont hachés en PBKDF2-SHA256 (600 000 itérations, sel aléatoire de 16 octets),
   stockés au format `pbkdf2$600000$<sel hex>$<hash hex>`.
 - **Inscription** : création d'un compte non confirmé, puis envoi par email d'un code à 6 chiffres valable 15 minutes.
-- **Confirmation** : email + code. Le code ne sert qu'une fois. On peut demander un nouveau code (« renvoyer le code »).
+- **Confirmation** : email + code. Le code ne sert qu'une fois. Après 5 mauvais essais, le code est détruit (protection contre la force brute) : il faut en redemander un. On peut demander un nouveau code (« renvoyer le code »).
 - **Connexion** : refusée tant que le compte n'est pas confirmé (message « compte non confirmé »).
   Une connexion réussie renvoie un jeton de session aléatoire (32 octets en hex), valable 24 h,
   envoyé ensuite dans l'en-tête `Authorization: Bearer <jeton>`.
@@ -80,12 +80,13 @@ Configuration par variables d'environnement : `BOUTIQUE_ADDR` (`:8080`), `BOUTIQ
   Comme un produit ne peut pas être modifié, les deux prix restent toujours cohérents.
 - **L'admin peut seulement ajouter un produit**, comme le dit l'énoncé : pas de modification, pas de suppression, pas de stock.
 - **Recherche** : filtres facultatifs, combinés (tous doivent être vérifiés) :
-  le nom contient, la description contient (sans tenir compte des majuscules), catégorie exacte,
+  le nom contient, la description contient, catégorie exacte (les trois sans tenir compte des majuscules),
   prix HT min/max, prix TTC min/max. Sans aucun filtre, la recherche liste tout le catalogue.
 
 ### Panier
 - Un panier au plus par utilisateur, avec une référence `BSK-XXXXXX`. Il est créé au premier ajout,
   et chaque modification est enregistrée aussitôt en base : c'est le « panier sauvegardé » de l'énoncé.
+- Quantité saisie : entre 1 et 999. Prix d'un produit : entre 0 et 1 000 000 € HT.
 - Actions possibles : ajouter un produit (la quantité s'additionne), fixer une quantité (0 = retirer le produit),
   afficher le total TTC. La livraison est toujours gratuite.
 - Au paiement, le panier est supprimé. Le prochain ajout crée un nouveau panier avec une nouvelle référence.

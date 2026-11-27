@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS codes (
 	purpose    TEXT NOT NULL,
 	code       TEXT NOT NULL,
 	expires_at TIMESTAMP NOT NULL,
+	attempts   INTEGER NOT NULL DEFAULT 0, -- mauvais essais (le code est détruit au 5e)
 	PRIMARY KEY (user_id, purpose)
 );
 

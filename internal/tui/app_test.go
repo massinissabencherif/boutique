@@ -120,7 +120,7 @@ func TestValidateQuantity(t *testing.T) {
 		input string
 		ok    bool
 	}{
-		{"1", true}, {"12", true}, {"0", false}, {"-2", false}, {"deux", false}, {"", false},
+		{"1", true}, {"12", true}, {"999", true}, {"1000", false}, {"0", false}, {"-2", false}, {"deux", false}, {"", false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.input, func(t *testing.T) {

@@ -59,6 +59,11 @@ func TestParseEuros(t *testing.T) {
 		{"trop de décimales", "1,234", 0, true},
 		{"vide", "", 0, true},
 		{"centimes invalides", "1,a", 0, true},
+		{"point et deux décimales", "12.50", 1250, false},
+		{"signe dans les centimes", "12.+5", 0, true},
+		{"zéro négatif", "-0,50", 0, true},
+		{"signe plus", "+5", 0, true},
+		{"montant démesuré", "1000001", 0, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

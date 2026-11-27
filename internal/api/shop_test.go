@@ -96,6 +96,8 @@ func TestShopBadInputs(t *testing.T) {
 		{"prix TTC non numérique", "GET", "/products?min_ttc=abc", nil, http.StatusBadRequest},
 		{"prix HT négatif", "GET", "/products?min_ht=-5", nil, http.StatusBadRequest},
 		{"carte mal formée", "POST", "/cart/checkout", shop.Card{Number: "1234"}, http.StatusBadRequest},
+		{"ajout quantité démesurée", "POST", "/cart/items", shop.Line{ProductRef: souris.Ref, Quantity: shop.MaxQuantity + 1}, http.StatusBadRequest},
+		{"modification démesurée", "PUT", "/cart/items/" + souris.Ref, shop.QuantityRequest{Quantity: shop.MaxQuantity + 1}, http.StatusBadRequest},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

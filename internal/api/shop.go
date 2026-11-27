@@ -53,7 +53,7 @@ func parseCents(q url.Values, key string) (int64, error) {
 	return cents, nil
 }
 
-var invalidQuantity = shop.ValidationError{Field: "quantity", Message: "quantité invalide"}
+var invalidQuantity = shop.ValidationError{Field: "quantity", Message: "quantité invalide (entre 1 et 999)"}
 
 func (s *Server) getCart(w http.ResponseWriter, r *http.Request, u shop.User) {
 	s.writeCart(w, u)
@@ -66,7 +66,7 @@ func (s *Server) addToCart(w http.ResponseWriter, r *http.Request, u shop.User) 
 		fail(w, err)
 		return
 	}
-	if req.Quantity <= 0 {
+	if req.Quantity <= 0 || req.Quantity > shop.MaxQuantity {
 		fail(w, invalidQuantity)
 		return
 	}
@@ -84,7 +84,7 @@ func (s *Server) setCartQuantity(w http.ResponseWriter, r *http.Request, u shop.
 		fail(w, err)
 		return
 	}
-	if req.Quantity < 0 {
+	if req.Quantity < 0 || req.Quantity > shop.MaxQuantity {
 		fail(w, invalidQuantity)
 		return
 	}

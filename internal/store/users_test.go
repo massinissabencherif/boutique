@@ -2,6 +2,7 @@ package store
 
 import (
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -165,5 +166,50 @@ func TestUpdateConfirmDeleteUser(t *testing.T) {
 	}
 	if err := s.ConfirmUser(u.ID); !errors.Is(err, ErrNotFound) {
 		t.Errorf("ConfirmUser inconnu : erreur %v ; attendu ErrNotFound", err)
+	}
+}
+
+// Point de vigilance n°1 (relecture finale) : un code ne se devine pas par force brute.
+func TestUseCodeAttemptsLimited(t *testing.T) {
+	s := newTestStore(t)
+	u := newUser(t, s, "bob@x.fr")
+	s.SaveCode(u.ID, PurposeReset, "123456", now.Add(15*time.Minute))
+
+	for i := 0; i < maxCodeAttempts; i++ {
+		if err := s.UseCode(u.ID, PurposeReset, "000000", now); !errors.Is(err, ErrInvalidCode) {
+			t.Fatalf("essai %d : erreur %v ; attendu ErrInvalidCode", i+1, err)
+		}
+	}
+	if err := s.UseCode(u.ID, PurposeReset, "123456", now); !errors.Is(err, ErrInvalidCode) {
+		t.Errorf("bon code après %d échecs : erreur %v ; attendu ErrInvalidCode (code détruit)", maxCodeAttempts, err)
+	}
+}
+
+// Point de vigilance n°1 (relecture finale) : même envoyé plusieurs fois en même temps, un code ne sert qu'une fois.
+func TestUseCodeConcurrent(t *testing.T) {
+	s := newTestStore(t)
+	u := newUser(t, s, "bob@x.fr")
+	s.SaveCode(u.ID, PurposeConfirm, "123456", now.Add(15*time.Minute))
+
+	const n = 8
+	results := make([]error, n)
+	var wg sync.WaitGroup
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			results[i] = s.UseCode(u.ID, PurposeConfirm, "123456", now)
+		}(i)
+	}
+	wg.Wait()
+
+	accepted := 0
+	for _, err := range results {
+		if err == nil {
+			accepted++
+		}
+	}
+	if accepted != 1 {
+		t.Errorf("le code a été accepté %d fois ; attendu 1", accepted)
 	}
 }

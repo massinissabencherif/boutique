@@ -1,0 +1,5 @@
+boutique.db*
+.ssh/
+/bin/
+.DS_Store
+docs/Cours.pdf

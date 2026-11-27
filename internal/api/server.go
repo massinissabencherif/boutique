@@ -44,5 +44,14 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /auth/logout", s.auth(s.logout))
 	mux.HandleFunc("GET /me", s.auth(s.me))
 
+	// Boutique (client connecté)
+	mux.HandleFunc("GET /products", s.auth(s.searchProducts))
+	mux.HandleFunc("GET /cart", s.auth(s.getCart))
+	mux.HandleFunc("POST /cart/items", s.auth(s.addToCart))
+	mux.HandleFunc("PUT /cart/items/{ref}", s.auth(s.setCartQuantity))
+	mux.HandleFunc("POST /cart/checkout", s.auth(s.checkout))
+	mux.HandleFunc("GET /orders", s.auth(s.listOrders))
+	mux.HandleFunc("POST /orders/{ref}/pay", s.auth(s.payOrder))
+
 	return mux
 }

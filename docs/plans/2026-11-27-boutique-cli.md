@@ -44,7 +44,7 @@ Le code reste dans ce que couvre le cours, pour pouvoir être expliqué à l'ora
 
 ---
 
-### Tâche 1 : squelette du module et règles pures (`shop`)
+### Task 1: squelette du module et règles pures (`shop`)
 
 **Fichiers :**
 - Créer : `go.mod`, `.gitignore` (`boutique.db`, `.ssh/`, `/bin/`)
@@ -175,7 +175,7 @@ Pour une erreur attendue : `var ve ValidationError; if !errors.As(err, &ve) || v
 
 ---
 
-### Tâche 2 : base de données, utilisateurs, codes et sessions (`store`)
+### Task 2: base de données, utilisateurs, codes et sessions (`store`)
 
 **Fichiers :**
 - Créer : `internal/store/schema.go`, `store.go`, `users.go`
@@ -276,7 +276,7 @@ func TestUpdateConfirmDeleteUser(t *testing.T) {
 
 ---
 
-### Tâche 3 : produits et recherche (`store`)
+### Task 3: produits et recherche (`store`)
 
 **Fichiers :** créer `internal/store/products.go`, `internal/store/refs.go` ; test `internal/store/products_test.go`
 
@@ -323,7 +323,7 @@ func TestProductByRefNotFound(t *testing.T) // "PDT-XXXXXX" → ErrNotFound
 
 ---
 
-### Tâche 4 : panier (`store`)
+### Task 4: panier (`store`)
 
 **Fichiers :** créer `internal/store/cart.go` ; test `internal/store/cart_test.go`
 
@@ -357,7 +357,7 @@ func TestSetCartQuantity(t *testing.T) {
 
 ---
 
-### Tâche 5 : commandes (`store`)
+### Task 5: commandes (`store`)
 
 **Fichiers :** créer `internal/store/orders.go` ; test `internal/store/orders_test.go`
 
@@ -410,7 +410,7 @@ func TestDeleteUserKeepsOrders(t *testing.T) // après un Checkout, DeleteUser �
 
 ---
 
-### Tâche 6 : emails, socle de l'API et authentification
+### Task 6: emails, socle de l'API et authentification
 
 **Fichiers :**
 - Créer : `internal/mail/mail.go`
@@ -486,7 +486,7 @@ func TestLogout(t *testing.T) // logout → 204 ; /me avec le même jeton → 40
 
 ---
 
-### Tâche 7 : routes client de l'API (produits, panier, paiement, commandes)
+### Task 7: routes client de l'API (produits, panier, paiement, commandes)
 
 **Fichiers :** créer `internal/api/shop.go` ; test `internal/api/shop_test.go`
 
@@ -527,7 +527,7 @@ func TestCannotPayOtherUsersOrder(t *testing.T) {
 
 ---
 
-### Tâche 8 : routes admin de l'API
+### Task 8: routes admin de l'API
 
 **Fichiers :** créer `internal/api/admin.go` ; test `internal/api/admin_test.go`
 
@@ -564,7 +564,7 @@ func TestAdminOrders(t *testing.T) {
 
 ---
 
-### Tâche 9 : client HTTP Go et binaire serveur (API seule)
+### Task 9: client HTTP Go et binaire serveur (API seule)
 
 **Fichiers :**
 - Créer : `internal/client/client.go` ; test `internal/client/client_test.go`
@@ -632,7 +632,7 @@ Le fake mail est recopié dans ce test : 10 lignes, plutôt qu'exporter un helpe
 
 ---
 
-### Tâche 10 : socle des interfaces et authentification côté client
+### Task 10: socle des interfaces et authentification côté client
 
 Les interfaces ne sont pas testées automatiquement : le seul outil de test Charm (`teatest`) est dans `x/exp`, hors périmètre. On vérifie en compilant (`go vet`) puis en suivant un scénario manuel. Toute la logique testable est déjà dans `shop`, `store`, `api` et `client`.
 
@@ -690,7 +690,7 @@ Avant de coder, vérifier les API v2 avec `go doc charm.land/bubbletea/v2`, `go 
 
 ---
 
-### Tâche 11 : interface admin
+### Task 11: interface admin
 
 **Fichiers :** créer `internal/tui/admin/admin.go`, `login.go`, `menu.go`, `orders.go`, `users.go`, `products.go` ; créer `cmd/admin/main.go`
 
@@ -724,7 +724,7 @@ Comportement : la spec, section 5, ligne « Admin ». Précisions :
 
 ---
 
-### Tâche 12 : interface client — recherche, panier, paiement, commandes
+### Task 12: interface client — recherche, panier, paiement, commandes
 
 **Fichiers :** créer `internal/tui/customer/menu.go`, `search.go`, `cart.go`, `card.go`, `orders.go`
 
@@ -751,7 +751,7 @@ Comportement : la spec, section 5, ligne « Client ». Précisions :
 
 ---
 
-### Tâche 13 : accès SSH, README et Mailpit facultatif
+### Task 13: accès SSH, README et Mailpit facultatif
 
 **Fichiers :**
 - Créer : `cmd/server/ssh.go` ; modifier `cmd/server/main.go`

@@ -118,14 +118,14 @@ Field et Message utilisés :
 
 L'API reconnaît ce type avec `errors.As`, et toute `ValidationError` donne un 400. Aucun handler n'a donc à choisir le code HTTP d'une erreur de saisie.
 
-- [ ] **Étape 1 : initialiser le projet**
+- [x] **Étape 1 : initialiser le projet**
 
 ```bash
 cd /Users/massinissabencherif/Desktop/go && git init && go mod init boutique
 ```
 Fixer `go 1.27` dans `go.mod`.
 
-- [ ] **Étape 2 : écrire les tests qui doivent échouer**
+- [x] **Étape 2 : écrire les tests qui doivent échouer**
 
 ```go
 // Le modèle à suivre pour tous les tests du projet : une table et un t.Run par cas (module 9 du cours).
@@ -165,13 +165,13 @@ Les autres tests suivent le même modèle, avec ces cas :
 
 Pour une erreur attendue : `var ve ValidationError; if !errors.As(err, &ve) || ve.Field != tt.field { t.Errorf(…) }`.
 
-- [ ] **Étape 3 : lancer les tests pour vérifier qu'ils échouent** — `go test ./internal/shop/` → FAIL (symboles non définis)
+- [x] **Étape 3 : lancer les tests pour vérifier qu'ils échouent** — `go test ./internal/shop/` → FAIL (symboles non définis)
 
-- [ ] **Étape 4 : implémenter les fichiers listés ci-dessus**
+- [x] **Étape 4 : implémenter les fichiers listés ci-dessus**
 
-- [ ] **Étape 5 : lancer les tests pour vérifier qu'ils passent** — `go test -cover ./internal/shop/` → `ok … coverage: 100.0% of statements`
+- [x] **Étape 5 : lancer les tests pour vérifier qu'ils passent** — `go test -cover ./internal/shop/` → `ok … coverage: 100.0% of statements`
 
-- [ ] **Étape 6 : commit** — `git add -A && git commit -m "feat(shop): domain types and pure business rules"`
+- [x] **Étape 6 : commit** — `git add -A && git commit -m "feat(shop): domain types and pure business rules"`
 
 ---
 
@@ -243,7 +243,7 @@ func (s *Store) DeleteSessions(userID int64) error
 ```
 Les heures sont stockées en UTC. **Attention** : avec `SetMaxOpenConns(1)`, appeler `s.db` à l'intérieur d'une transaction bloque le programme (la seule connexion est déjà occupée). Dans une transaction, on passe toujours par `tx`, d'où l'interface `querier` de la tâche 5.
 
-- [ ] **Étape 1 : écrire les tests qui doivent échouer**
+- [x] **Étape 1 : écrire les tests qui doivent échouer**
 
 ```go
 func newTestStore(t *testing.T) *Store // Open(filepath.Join(t.TempDir(), "test.db")), t.Cleanup(Close)
@@ -266,13 +266,13 @@ func TestUpdateConfirmDeleteUser(t *testing.T) {
 }
 ```
 
-- [ ] **Étape 2 : vérifier qu'ils échouent** — `go test ./internal/store/` → FAIL
+- [x] **Étape 2 : vérifier qu'ils échouent** — `go test ./internal/store/` → FAIL
 
-- [ ] **Étape 3 : implémenter** — `go get modernc.org/sqlite@latest` ; import `_ "modernc.org/sqlite"` (le driver s'appelle `sqlite`)
+- [x] **Étape 3 : implémenter** — `go get modernc.org/sqlite@latest` ; import `_ "modernc.org/sqlite"` (le driver s'appelle `sqlite`)
 
-- [ ] **Étape 4 : vérifier qu'ils passent** — `go test ./internal/store/` → `ok`
+- [x] **Étape 4 : vérifier qu'ils passent** — `go test ./internal/store/` → `ok`
 
-- [ ] **Étape 5 : commit** — `feat(store): sqlite schema, users, codes, sessions`
+- [x] **Étape 5 : commit** — `feat(store): sqlite schema, users, codes, sessions`
 
 ---
 
@@ -294,7 +294,7 @@ func (s *Store) SearchProducts(f shop.ProductFilter) ([]shop.Product, error)
 ```
 `SearchProducts` part de `WHERE 1=1` et ajoute une condition par filtre non vide : `name LIKE ?` et `description LIKE ?` avec `"%"+v+"%"` (le `LIKE` de SQLite ignore déjà la casse en ASCII), `category = ?`, puis `price_ht >= ?` / `<= ?` et `price_ttc >= ?` / `<= ?`. Tri `ORDER BY name`.
 
-- [ ] **Étape 1 : écrire le test qui doit échouer**
+- [x] **Étape 1 : écrire le test qui doit échouer**
 
 ```go
 func TestSearchProducts(t *testing.T) {
@@ -316,10 +316,10 @@ func TestSearchProducts(t *testing.T) {
 func TestProductByRefNotFound(t *testing.T) // "PDT-XXXXXX" → ErrNotFound
 ```
 
-- [ ] **Étape 2 : vérifier qu'il échoue** — `go test ./internal/store/ -run Product` → FAIL
-- [ ] **Étape 3 : implémenter**
-- [ ] **Étape 4 : vérifier qu'il passe** — `go test ./internal/store/` → `ok`
-- [ ] **Étape 5 : commit** — `feat(store): products and search`
+- [x] **Étape 2 : vérifier qu'il échoue** — `go test ./internal/store/ -run Product` → FAIL
+- [x] **Étape 3 : implémenter**
+- [x] **Étape 4 : vérifier qu'il passe** — `go test ./internal/store/` → `ok`
+- [x] **Étape 5 : commit** — `feat(store): products and search`
 
 ---
 
@@ -339,7 +339,7 @@ func (s *Store) SetCartQuantity(userID int64, productRef string, qty int) error
 ```
 La validation `qty > 0` (ou `qty >= 0` pour Set) se fait dans l'API ; la contrainte `CHECK` de la table sert de dernier filet.
 
-- [ ] **Étape 1 : écrire les tests qui doivent échouer**
+- [x] **Étape 1 : écrire les tests qui doivent échouer**
 
 ```go
 func TestAddToCartAccumulates(t *testing.T) {
@@ -352,8 +352,8 @@ func TestSetCartQuantity(t *testing.T) {
 }
 ```
 
-- [ ] **Étape 2 : vérifier qu'ils échouent** · **Étape 3 : implémenter** · **Étape 4 : `go test ./internal/store/` → `ok`**
-- [ ] **Étape 5 : commit** — `feat(store): persistent cart`
+- [x] **Étape 2 : vérifier qu'ils échouent** · **Étape 3 : implémenter** · **Étape 4 : `go test ./internal/store/` → `ok`**
+- [x] **Étape 5 : commit** — `feat(store): persistent cart`
 
 ---
 
@@ -383,7 +383,7 @@ type querier interface { QueryRow(query string, args ...any) *sql.Row; Query(que
 ```
 À la création (`Checkout` comme `CreateOrder`), on copie l’email du client dans `orders.user_email` : la commande reste lisible même si le compte est supprimé plus tard. Pour lister, on lit les commandes puis les articles de chacune. C'est plus simple qu'une jointure, et largement assez rapide pour une application en ligne de commande.
 
-- [ ] **Étape 1 : écrire les tests qui doivent échouer**
+- [x] **Étape 1 : écrire les tests qui doivent échouer**
 
 ```go
 func TestCheckout(t *testing.T) {
@@ -405,8 +405,8 @@ func TestSetOrderStatus(t *testing.T) {
 func TestDeleteUserKeepsOrders(t *testing.T) // après un Checkout, DeleteUser → nil ; Orders("") contient toujours la commande, avec UserEmail d'origine et UserID 0
 ```
 
-- [ ] **Étape 2 : vérifier qu'ils échouent** · **Étape 3 : implémenter** · **Étape 4 : `go test ./internal/store/` → `ok`**
-- [ ] **Étape 5 : commit** — `feat(store): orders, checkout and status transitions`
+- [x] **Étape 2 : vérifier qu'ils échouent** · **Étape 3 : implémenter** · **Étape 4 : `go test ./internal/store/` → `ok`**
+- [x] **Étape 5 : commit** — `feat(store): orders, checkout and status transitions`
 
 ---
 
@@ -449,7 +449,7 @@ Routes de cette tâche : `/auth/register`, `/auth/confirm`, `/auth/resend-confir
 - `forgot-password` répond toujours 204. `resend-confirmation` sur un compte déjà confirmé ou inconnu répond aussi 204, sans envoyer d'email.
 - `reset-password` : `UseCode`, puis `SetPassword`, puis `DeleteSessions`.
 
-- [ ] **Étape 1 : écrire les tests qui doivent échouer**
+- [x] **Étape 1 : écrire les tests qui doivent échouer**
 
 ```go
 type fakeMail struct{ last map[string]string } // to → body
@@ -479,10 +479,10 @@ func TestForgotAndResetPassword(t *testing.T) {
 func TestLogout(t *testing.T) // logout → 204 ; /me avec le même jeton → 401
 ```
 
-- [ ] **Étape 2 : vérifier qu'ils échouent** — `go test ./internal/api/` → FAIL
-- [ ] **Étape 3 : implémenter `mail` puis `api`**
-- [ ] **Étape 4 : vérifier qu'ils passent** — `go test ./internal/...` → `ok`
-- [ ] **Étape 5 : commit** — `feat(api): http server, auth flows, mail`
+- [x] **Étape 2 : vérifier qu'ils échouent** — `go test ./internal/api/` → FAIL
+- [x] **Étape 3 : implémenter `mail` puis `api`**
+- [x] **Étape 4 : vérifier qu'ils passent** — `go test ./internal/...` → `ok`
+- [x] **Étape 5 : commit** — `feat(api): http server, auth flows, mail`
 
 ---
 
@@ -501,7 +501,7 @@ Règles :
 - Les erreurs de saisie de cette tâche (`parseCents`, quantité) sont aussi des `shop.ValidationError` (champs `price` et `quantity`), envoyées à `fail` comme les autres.
 - `checkout` répond 201. Une liste vide est renvoyée en `[]`, jamais en `null`.
 
-- [ ] **Étape 1 : écrire les tests qui doivent échouer**
+- [x] **Étape 1 : écrire les tests qui doivent échouer**
 
 ```go
 // helper : seedProduct(t, srv *Server, name, cat string, ht int64) shop.Product — passe directement par le store
@@ -522,8 +522,8 @@ func TestCannotPayOtherUsersOrder(t *testing.T) {
 }
 ```
 
-- [ ] **Étape 2 : vérifier qu'ils échouent** · **Étape 3 : implémenter** · **Étape 4 : `go test ./internal/api/` → `ok`**
-- [ ] **Étape 5 : commit** — `feat(api): products, cart, checkout and orders`
+- [x] **Étape 2 : vérifier qu'ils échouent** · **Étape 3 : implémenter** · **Étape 4 : `go test ./internal/api/` → `ok`**
+- [x] **Étape 5 : commit** — `feat(api): products, cart, checkout and orders`
 
 ---
 
@@ -540,7 +540,7 @@ Règles :
 - Modification : même validation, mais le mot de passe n'est validé et changé (avec `DeleteSessions`) que s'il n'est pas vide.
 - Produit : nom et catégorie non vides, `PriceHT >= 0`, sinon 400.
 
-- [ ] **Étape 1 : écrire les tests qui doivent échouer**
+- [x] **Étape 1 : écrire les tests qui doivent échouer**
 
 ```go
 // helper : adminToken(t, srv) — CreateUser(role admin, confirmed) via le store, puis login
@@ -559,8 +559,8 @@ func TestAdminOrders(t *testing.T) {
 }
 ```
 
-- [ ] **Étape 2 : vérifier qu'ils échouent** · **Étape 3 : implémenter** · **Étape 4 : `go test ./internal/api/` → `ok`**
-- [ ] **Étape 5 : commit** — `feat(api): admin routes`
+- [x] **Étape 2 : vérifier qu'ils échouent** · **Étape 3 : implémenter** · **Étape 4 : `go test ./internal/api/` → `ok`**
+- [x] **Étape 5 : commit** — `feat(api): admin routes`
 
 ---
 
@@ -611,7 +611,7 @@ func (c *Client) CreateProduct(req shop.ProductRequest) (shop.Product, error)
 - Choisit l'envoi des emails : `BOUTIQUE_SMTP` vide → `mail.Log{}`, sinon `mail.SMTP{Addr: …, From: "boutique@localhost"}`. Comme `api.Mailer` est une interface, `main` est le seul endroit qui fait ce choix.
 - Sinon, il lance `&http.Server{Addr, Handler, ReadTimeout: 10 s, WriteTimeout: 10 s, IdleTimeout: 30 s}` avec `log.Fatal(srv.ListenAndServe())`, exactement comme le module 10 du cours. Le SSH arrive à la tâche 13.
 
-- [ ] **Étape 1 : écrire le test qui doit échouer**
+- [x] **Étape 1 : écrire le test qui doit échouer**
 
 ```go
 func TestClientEndToEnd(t *testing.T) {
@@ -623,12 +623,12 @@ func TestClientEndToEnd(t *testing.T) {
 ```
 Le fake mail est recopié dans ce test : 10 lignes, plutôt qu'exporter un helper de test depuis `api`.
 
-- [ ] **Étape 2 : vérifier qu'il échoue** · **Étape 3 : implémenter le client et `cmd/server`**
-- [ ] **Étape 4 : vérifier**
+- [x] **Étape 2 : vérifier qu'il échoue** · **Étape 3 : implémenter le client et `cmd/server`**
+- [x] **Étape 4 : vérifier**
   - `go test ./...` → tout `ok`
   - `go run ./cmd/server create-admin admin@boutique.fr admin1234` → « admin créé »
   - `go run ./cmd/server` → log « API démarrée sur :8080 ». Le serveur réel n'est testé de bout en bout que par `TestClientEndToEnd` à ce stade ; les interfaces s'en chargent à partir de la tâche 10.
-- [ ] **Étape 5 : commit** — `feat: go api client and server binary`
+- [x] **Étape 5 : commit** — `feat: go api client and server binary`
 
 ---
 
@@ -682,11 +682,11 @@ Une interface Bubble Tea, c'est un `tea.Model`, c'est-à-dire une interface à 3
 
 Avant de coder, vérifier les API v2 avec `go doc charm.land/bubbletea/v2`, `go doc charm.land/huh/v2.Form` et `go doc charm.land/bubbles/v2/table` (en v2, `View()` renvoie `tea.View` et `tea.NewView(s)` le construit ; les touches arrivent en `tea.KeyPressMsg`).
 
-- [ ] **Étape 1 : ajouter les dépendances** — `go get charm.land/bubbletea/v2@latest charm.land/bubbles/v2@latest charm.land/huh/v2@latest charm.land/lipgloss/v2@latest`
-- [ ] **Étape 2 : implémenter `internal/tui`, puis `customer`, puis `cmd/client`**
-- [ ] **Étape 3 : vérifier la compilation** — `go vet ./... && go build ./...` → aucune sortie
-- [ ] **Étape 4 : vérification manuelle** (`BOUTIQUE_SMTP` vide, donc les codes s'affichent dans les logs du serveur) : `go run ./cmd/server` dans un terminal et `go run ./cmd/client` dans un autre. Scénario : s'inscrire → lire le code dans les logs → confirmer → se connecter → « Connecté en tant que … » ; un mauvais mot de passe affiche l'erreur en rouge ; mot de passe oublié → nouveau mot de passe → connexion.
-- [ ] **Étape 5 : commit** — `feat(tui): app shell and customer auth screens`
+- [x] **Étape 1 : ajouter les dépendances** — `go get charm.land/bubbletea/v2@latest charm.land/bubbles/v2@latest charm.land/huh/v2@latest charm.land/lipgloss/v2@latest`
+- [x] **Étape 2 : implémenter `internal/tui`, puis `customer`, puis `cmd/client`**
+- [x] **Étape 3 : vérifier la compilation** — `go vet ./... && go build ./...` → aucune sortie
+- [x] **Étape 4 : vérification manuelle** (`BOUTIQUE_SMTP` vide, donc les codes s'affichent dans les logs du serveur) : `go run ./cmd/server` dans un terminal et `go run ./cmd/client` dans un autre. Scénario : s'inscrire → lire le code dans les logs → confirmer → se connecter → « Connecté en tant que … » ; un mauvais mot de passe affiche l'erreur en rouge ; mot de passe oublié → nouveau mot de passe → connexion.
+- [x] **Étape 5 : commit** — `feat(tui): app shell and customer auth screens`
 
 ---
 
@@ -712,15 +712,15 @@ Comportement : la spec, section 5, ligne « Admin ». Précisions :
 - Produits : tableau du catalogue ; `n` ouvre un formulaire nom, description, catégorie, prix HT en euros (`ParseEuros`) et affiche la référence `PDT-…` créée.
 - `cmd/admin/main.go` : comme `cmd/client`, avec `admin.New`.
 
-- [ ] **Étape 1 : implémenter**
-- [ ] **Étape 2 : vérifier la compilation** — `go vet ./... && go build ./...`
-- [ ] **Étape 3 : vérification manuelle** :
+- [x] **Étape 1 : implémenter**
+- [x] **Étape 2 : vérifier la compilation** — `go vet ./... && go build ./...`
+- [x] **Étape 3 : vérification manuelle** :
   - se connecter avec un compte client → refusé ;
   - avec l'admin : ajouter un produit (la référence `PDT-` s'affiche) ;
   - créer une commande pour un client → elle apparaît « en attente » dans le tableau (le client la paiera à la tâche 12) ;
   - la passer à payé → en cours de livraison → livré ; annuler une autre commande sans raison → bloqué, avec une raison → la raison s’ffiche dans le tableau ;
   - créer, modifier et confirmer un utilisateur ; supprimer un client qui a des commandes → il disparaît, ses commandes restent visibles avec son email.
-- [ ] **Étape 4 : commit** — `feat(tui): admin application`
+- [x] **Étape 4 : commit** — `feat(tui): admin application`
 
 ---
 
@@ -744,10 +744,10 @@ Comportement : la spec, section 5, ligne « Client ». Précisions :
 - Commandes : `p` sur une commande en attente ouvre `newCardScreen(c, func(card) { return c.PayOrder(ref, card) }, …)`.
 - `esc` → retour au menu sur chaque écran. Se déconnecter → `c.Logout()`, puis l'accueil.
 
-- [ ] **Étape 1 : implémenter** (remplacer l’écran provisoire « Connecté en tant que … » de la tâche 10 par `newMenu`)
-- [ ] **Étape 2 : vérifier la compilation** — `go vet ./... && go build ./...`
-- [ ] **Étape 3 : vérification manuelle** : créer 3 produits avec l’interface admin (tâche 11). Côté client : rechercher par catégorie, puis par prix TTC → ajouter 2 produits → modifier une quantité → payer avec une carte expirée (erreur affichée) → payer avec `4242 4242 4242 4242` → la référence `CMD-…` s'affiche → « Mes commandes » montre « payé » → le panier est vide. Enfin, payer depuis « Mes commandes » la commande « en attente » créée par l’dmin à la tâche 11, et vérifier que la raison d’Ne commande annulée s’ffiche.
-- [ ] **Étape 4 : commit** — `feat(tui): customer search, cart, payment, orders`
+- [x] **Étape 1 : implémenter** (remplacer l’écran provisoire « Connecté en tant que … » de la tâche 10 par `newMenu`)
+- [x] **Étape 2 : vérifier la compilation** — `go vet ./... && go build ./...`
+- [x] **Étape 3 : vérification manuelle** : créer 3 produits avec l’interface admin (tâche 11). Côté client : rechercher par catégorie, puis par prix TTC → ajouter 2 produits → modifier une quantité → payer avec une carte expirée (erreur affichée) → payer avec `4242 4242 4242 4242` → la référence `CMD-…` s'affiche → « Mes commandes » montre « payé » → le panier est vide. Enfin, payer depuis « Mes commandes » la commande « en attente » créée par l’dmin à la tâche 11, et vérifier que la raison d’Ne commande annulée s’ffiche.
+- [x] **Étape 4 : commit** — `feat(tui): customer search, cart, payment, orders`
 
 ---
 
@@ -781,16 +781,16 @@ func newSSHServer(addr string, newModel func() tea.Model) (*ssh.Server, error)
   - le schéma d'architecture de la spec ;
   - un tableau « un paquet → un rôle ».
 
-- [ ] **Étape 1 : ajouter la dépendance** — `go get charm.land/wish/v2@latest` ; vérifier les noms avec `go doc charm.land/wish/v2` et `go doc charm.land/wish/v2/bubbletea`
-- [ ] **Étape 2 : implémenter `ssh.go` et le brancher dans `main.go`**
-- [ ] **Étape 3 : vérifier**
+- [x] **Étape 1 : ajouter la dépendance** — `go get charm.land/wish/v2@latest` ; vérifier les noms avec `go doc charm.land/wish/v2` et `go doc charm.land/wish/v2/bubbletea`
+- [x] **Étape 2 : implémenter `ssh.go` et le brancher dans `main.go`**
+- [x] **Étape 3 : vérifier**
   - `go vet ./... && go test ./...` → tout `ok`
   - `go run ./cmd/server` → logs « API :8080 », « SSH client :2222 », « SSH admin :2223 »
   - `ssh -p 2222 -o StrictHostKeyChecking=no localhost` → l'accueil client ; se connecter, ajouter au panier, payer
   - `ssh -p 2223 -o StrictHostKeyChecking=no localhost` → la connexion admin ; la commande payée en SSH apparaît
   - deux sessions SSH en parallèle restent indépendantes
   - si Docker tourne : `docker compose up -d`, puis `BOUTIQUE_SMTP=localhost:1025 go run ./cmd/server` ; une inscription → le code apparaît dans Mailpit (http://localhost:8025)
-- [ ] **Étape 4 : commit** — `feat: ssh access via wish, readme, optional mailpit`
+- [x] **Étape 4 : commit** — `feat: ssh access via wish, readme, optional mailpit`
 
 ---
 
